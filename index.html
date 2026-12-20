@@ -12,4 +12,87 @@
         <header>
             <h1>✨ مِزاج العطور</h1>
             <p>اكتب اسم العطر لتعرف مكوناته وطريقة تركيبه، أو اخلط زيتين لتوليد عطر ثالث</p>
-            <div
+            <div id="dbStatus" class="db-status">جاري تحميل قاعدة العطور...</div>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="perfumeInput" placeholder="مثال: Sauvage, Khamrah, أميرة العرب..." autocomplete="off">
+            <button id="searchBtn">ابحث</button>
+        </div>
+
+        <div class="suggestions" id="suggestions">
+            <span onclick="searchPerfume('Sauvage')">Sauvage</span>
+            <span onclick="searchPerfume('Khamrah')">خمرة</span>
+            <span onclick="searchPerfume('Aventus')">Aventus</span>
+            <span onclick="searchPerfume('Baccarat')">Baccarat 540</span>
+            <span onclick="searchPerfume('Hawas')">Hawas</span>
+            <span onclick="searchPerfume('أميرة العرب')">أميرة العرب</span>
+            <span onclick="searchPerfume('مسك الطهارة')">مسك الطهارة</span>
+            <span onclick="searchPerfume('رغبة')">رغبة</span>
+            <span onclick="searchPerfume('كلوب دي نوي')">كلوب دي نوي</span>
+            <span onclick="searchPerfume('Chanel')">Chanel</span>
+        </div>
+
+        <div id="result" class="result-card hidden"></div>
+
+        <div id="notFound" class="not-found hidden">
+            <h3>لم نجد هذا العطر في القاعدة حالياً 😔</h3>
+            <p>يمكنك تجربة الأسماء المقترحة أو اختيار عائلة عطرية لتركيب مزيج مخصص:</p>
+            <div class="custom-builder">
+                <select id="familySelect">
+                    <option value="oriental">عطور شرقية (عود وعنبر)</option>
+                    <option value="fresh">عطور منعشة (حمضيات وبحرية)</option>
+                    <option value="woody">عطور خشبية (أرز وصندل)</option>
+                    <option value="floral">عطور زهرية (ورد وياسمين)</option>
+                </select>
+                <button onclick="generateCustom()">تركيب مخصص</button>
+            </div>
+        </div>
+
+        <section class="blend-section">
+            <h2 class="section-heading">🧪 خلط زيتين لتوليد عطر ثالث</h2>
+            <p class="hint">اختر زيت العطر الأول والثاني، حدد النسبة وحجم القارورة، وسنحسب لك العطر الناتج ووصفة الخلط الدقيقة.</p>
+
+            <div class="blend-picker">
+                <label for="blendAInput">الزيت الأول</label>
+                <input type="text" id="blendAInput" placeholder="مثال: Sauvage أو خمرة" autocomplete="off">
+                <div class="autocomplete-list hidden" id="blendAList"></div>
+            </div>
+
+            <div class="blend-picker">
+                <label for="blendBInput">الزيت الثاني</label>
+                <input type="text" id="blendBInput" placeholder="مثال: Khamrah أو مسك الطهارة" autocomplete="off">
+                <div class="autocomplete-list hidden" id="blendBList"></div>
+            </div>
+
+            <div class="ratio-row">
+                <div class="ratio-labels">
+                    <span>نسبة الزيت الأول: <strong id="ratioLabel">50%</strong></span>
+                    <span>نسبة الزيت الثاني: <strong id="ratioBLabel">50%</strong></span>
+                </div>
+                <input type="range" id="blendRatio" min="10" max="90" step="5" value="50">
+            </div>
+
+            <div class="blend-controls">
+                <select id="blendSize" aria-label="حجم القارورة">
+                    <option value="30">30 مل</option>
+                    <option value="50" selected>50 مل</option>
+                    <option value="100">100 مل</option>
+                </select>
+                <select id="blendConc" aria-label="التركيز">
+                    <option value="0.10">EDT 10%</option>
+                    <option value="0.15" selected>EDP 15%</option>
+                    <option value="0.20">Extrait 20%</option>
+                </select>
+                <button id="blendBtn">توليد العطر الثالث</button>
+            </div>
+
+            <div id="blendResult" class="result-card hidden"></div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
