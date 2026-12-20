@@ -48,3 +48,233 @@ header p {
 
 .search-box {
     display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid #3a3252;
+    background: #161224;
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+    transition: 0.3s;
+}
+
+.search-box input::placeholder {
+    color: #8e88a8;
+}
+
+.search-box input:focus {
+    border-color: #d4af37;
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
+}
+
+.search-box button {
+    padding: 0 22px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #d4af37, #aa7c11);
+    color: #000;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.search-box button:active {
+    transform: scale(0.96);
+}
+
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.suggestions span {
+    background: #1f1933;
+    border: 1px solid #3c335c;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #d4af37;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.suggestions span:hover {
+    background: #d4af37;
+    color: #000;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.result-card {
+    background: rgba(26, 21, 43, 0.92);
+    border: 1px solid #3a305c;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.35s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.perfume-title {
+    font-size: 1.45rem;
+    color: #d4af37;
+    margin-bottom: 5px;
+    font-weight: 800;
+}
+
+.perfume-brand {
+    color: #9e98b5;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+}
+
+.section-title {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 16px 0 8px;
+    border-right: 4px solid #d4af37;
+    padding-right: 10px;
+}
+
+.notes-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.note-tag {
+    background: #2a2242;
+    border: 1px solid #3c335c;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    color: #e0dce8;
+    line-height: 1.4;
+}
+
+.recipe-box {
+    margin-top: 20px;
+    background: #120e1f;
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px dashed #d4af37;
+}
+
+.recipe-box h4 {
+    color: #d4af37;
+    margin-bottom: 10px;
+    font-size: 0.98rem;
+}
+
+.recipe-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid #241d38;
+    font-size: 0.9rem;
+    color: #d7d2e5;
+}
+
+.recipe-row:last-child {
+    border-bottom: none;
+}
+
+.recipe-row strong {
+    color: #fff;
+    white-space: nowrap;
+}
+
+.not-found {
+    background: #1a152b;
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    border: 1px solid #3a305c;
+}
+
+.not-found h3 {
+    color: #fff;
+    margin-bottom: 8px;
+    font-size: 1.15rem;
+}
+
+.not-found p {
+    color: #b8b4c7;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.custom-builder {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.custom-builder select,
+.custom-builder button {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #d4af37;
+    background: #120e1f;
+    color: #fff;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.custom-builder button {
+    background: #d4af37;
+    color: #000;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.custom-builder button:active {
+    transform: scale(0.96);
+}
+
+@media (max-width: 420px) {
+    header h1 {
+        font-size: 1.7rem;
+    }
+
+    .search-box input {
+        padding: 12px 12px;
+        font-size: 0.92rem;
+    }
+
+    .search-box button {
+        padding: 0 16px;
+        font-size: 0.92rem;
+    }
+
+    .result-card {
+        padding: 16px;
+    }
+}
