@@ -172,7 +172,7 @@ const perfumesDB = [
         brand: "عطور عربية",
         family: "فاكهي زهري",
         gender: "نسائي",
-        keywords: ["دلع", "dalaa", "دلع"],
+        keywords: ["دلع", "dalaa"],
         top: ["فواكه", "برغموت"],
         heart: ["ورد", "زهور"],
         base: ["مسك", "فانيليا", "عنبر"],
@@ -206,240 +206,70 @@ const perfumesDB = [
 // 2) قاموس ترجمة المكونات إلى العربية
 // ==========================================
 const NOTE_TRANSLATIONS = {
-    "Apple": "تفاح",
-    "Apricot": "مشمش",
-    "Banana": "موز",
-    "Bergamot": "برغموت",
-    "Black Currant": "كشمش أسود",
-    "Blackcurrant": "كشمش أسود",
-    "Blackberry": "توت أسود",
-    "Blueberry": "توت أزرق",
-    "Cherry": "كرز",
-    "Coconut": "جوز الهند",
-    "Fig": "تين",
-    "Grape": "عنب",
-    "Grapefruit": "جريب فروت",
-    "Guava": "جوافة",
-    "Kiwi": "كيوي",
-    "Lemon": "ليمون",
-    "Lime": "ليمون أخضر",
-    "Mango": "مانجا",
-    "Melon": "شمام",
-    "Orange": "برتقال",
-    "Papaya": "بابايا",
-    "Passionfruit": "باشن فروت",
-    "Peach": "خوخ",
-    "Pear": "كمثرى",
-    "Pineapple": "أناناس",
-    "Plum": "برقوق",
-    "Raspberry": "توت العليق",
-    "Strawberry": "فراولة",
-    "Watermelon": "بطيخ",
-    "Dates": "تمر",
-    "Date": "تمر",
-    "Raisin": "زبيب",
-    "Aldehydes": "ألدهيدات",
-    "Amber": "عنبر",
-    "Ambergris": "عنبر",
-    "Amberwood": "خشب العنبر",
-    "Ambroxan": "أمبروكسان",
-    "Ambrette": "أمبريت",
-    "Angelica": "حشيشة الملاك",
-    "Anise": "يانسون",
-    "Artemisia": "أرتيميسيا",
-    "Basil": "ريحان",
-    "Bay Leaf": "ورقة الغار",
-    "Benzoin": "بنزوين",
-    "Birch": "خشب البتولا",
-    "Birch Wood": "خشب البتولا",
-    "Bitter Orange": "برتقال مر",
-    "Black Pepper": "فلفل أسود",
-    "Cardamom": "هال",
-    "Caraway": "كراويا",
-    "Caramel": "كراميل",
-    "Cashmeran": "كشميران",
-    "Cashmere Wood": "خشب الكشمير",
-    "Cedar": "خشب الأرز",
-    "Cedarwood": "خشب الأرز",
-    "Chamomile": "بابونج",
-    "Chocolate": "شوكولاتة",
-    "Cinnamon": "قرفة",
-    "Citrus": "حمضيات",
-    "Citruses": "حمضيات",
-    "Clary Sage": "مريمية",
-    "Clove": "قرنفل",
-    "Coffee": "قهوة",
-    "Coriander": "كزبرة",
-    "Cumin": "كمون",
-    "Cypress": "سرو",
-    "Elemi": "إيلمي",
-    "Fennel": "شمر",
-    "Fir": "تنوب",
-    "Frankincense": "لبان",
-    "Galbanum": "جالبانوم",
-    "Gardenia": "غاردينيا",
-    "Geranium": "إبرة الراعي",
-    "Ginger": "زنجبيل",
-    "Green Notes": "أوراق خضراء",
-    "Green Tea": "شاي أخضر",
-    "Guaiac Wood": "خشب الغاياك",
-    "Hedione": "هيديون",
-    "Honey": "عسل",
-    "Immortelle": "الخالدة",
-    "Incense": "بخور",
-    "Iris": "سوسن",
-    "Iso E Super": "إيزو إي سوبر",
-    "Jasmine": "ياسمين",
-    "Juniper": "عرعر",
-    "Labdanum": "لبدانوم",
-    "Lavender": "خزامى",
-    "Leather": "جلد",
-    "Lemon Verbena": "لويزة",
-    "Licorice": "عرق السوس",
-    "Lily of the Valley": "زنبق الوادي",
-    "Lotus": "لوتس",
-    "Magnolia": "ماغنوليا",
-    "Mandarin": "يوسفي",
-    "Marine Notes": "ملاحظات بحرية",
-    "Sea Notes": "ملاحظات بحرية",
-    "Aquatic Notes": "ملاحظات مائية",
-    "Milk": "حليب",
-    "Mint": "نعناع",
-    "Musk": "مسك",
-    "White Musk": "مسك أبيض",
-    "Black Musk": "مسك أسود",
-    "Myrrh": "مر",
-    "Neroli": "نيرولي",
-    "Nutmeg": "جوزة الطيب",
-    "Oak": "بلوط",
-    "Oakmoss": "طحلب البلوط",
-    "Olibanum": "لبان",
-    "Orange Blossom": "زهر البرتقال",
-    "Orris": "أوريس",
-    "Osmanthus": "أوسمانثوس",
-    "Oud": "عود",
-    "Patchouli": "باتشولي",
-    "Peony": "فاوانيا",
-    "Pepper": "فلفل",
-    "Pine": "صنوبر",
-    "Pink Pepper": "فلفل وردي",
-    "Powdery Notes": "ملاحظات بودرية",
-    "Rose": "ورد",
-    "Rosewood": "خشب الورد",
-    "Saffron": "زعفران",
-    "Sage": "مريمية",
-    "Sandalwood": "خشب الصندل",
-    "Sea Salt": "ملح البحر",
-    "Salt": "ملح",
-    "Smoke": "دخان",
-    "Spices": "توابل",
-    "Spicy Notes": "ملاحظات حارة",
-    "Styrax": "ستيراكس",
-    "Suede": "شمواه",
-    "Sweet Notes": "ملاحظات حلوة",
-    "Tangerine": "يوسفي",
-    "Tar": "قطران",
-    "Tea": "شاي",
-    "Thyme": "زعتر",
-    "Tobacco": "تبغ",
-    "Tonka Bean": "حبوب التونكا",
-    "Tonka": "تونكا",
-    "Tuberose": "مسك الروم",
-    "Vanilla": "فانيليا",
-    "Vetiver": "فيتيفر",
-    "Violet": "بنفسج",
-    "Water Lily": "زنبق الماء",
-    "White Flowers": "زهور بيضاء",
-    "Woody Notes": "ملاحظات خشبية",
-    "Ylang-Ylang": "إيلنغ",
-    "Ylang Ylang": "إيلنغ",
-    "Woods": "أخشاب",
-    "Flowers": "زهور",
-    "Fruits": "فواكه",
-    "Animalic Notes": "ملاحظات حيوانية",
-    "Earthy Notes": "ملاحظات ترابية",
-    "Green": "أخضر",
-    "Fresh": "منعش",
-    "Sweet": "حلو",
-    "Spicy": "حار",
-    "Woody": "خشبي",
-    "Floral": "زهري",
-    "Oriental": "شرقي",
-    "Aromatic": "عشبي",
-    "Gourmand": "غورماند",
-    "Musky": "مسكي",
-    "Resins": "راتنجات",
-    "Balsamic": "بلسمي",
-    "Balsam": "بلسم",
-    "Tolu Balsam": "بلسم طولو",
-    "Peru Balsam": "بلسم بيرو",
-    "Opoponax": "أوبوبوناكس",
-    "Castoreum": "قسطريوم",
-    "Civet": "مسك الزباد",
-    "Tree Moss": "طحلب الشجر",
-    "Wormwood": "شيبة",
-    "Carrot Seed": "بذور الجزر",
-    "Celery Seed": "بذور الكرفس",
-    "Cucumber": "خيار",
-    "Rhubarb": "راوند",
-    "Tomato": "طماطم",
-    "Cocoa": "كاكاو",
-    "Toffee": "توفي",
-    "Candy": "حلوى",
-    "Sugar": "سكر",
-    "Maple Syrup": "شراب القيقب",
-    "Marshmallow": "مارشميلو",
-    "Cream": "كريمة",
-    "Butter": "زبدة",
-    "Popcorn": "فشار",
-    "Bread": "خبز",
-    "Rice": "أرز",
-    "Oat": "شوفان",
-    "Condensed Milk": "حليب مكثف",
-    "Almond": "لوز",
-    "Hazelnut": "بندق",
-    "Pistachio": "فستق",
-    "Walnut": "جوز",
-    "Chestnut": "كستناء",
-    "Nutty Notes": "ملاحظات مكسرات",
-    "Mineral Notes": "ملاحظات معدنية",
-    "Metallic": "معدني",
-    "Petrichor": "رائحة المطر",
-    "Rain Notes": "ملاحظات المطر",
-    "Ocean": "محيط",
-    "Seaweed": "طحالب البحر",
-    "Algae": "طحالب",
-    "Driftwood": "خشب البحر",
-    "Sand": "رمل",
-    "Stone": "حجر",
-    "Fur": "فرو",
-    "Wool": "صوف",
-    "Cotton": "قطن",
-    "Linen": "كتان",
-    "Silk": "حرير",
-    "Paper": "ورق",
-    "Ink": "حبر",
-    "Tobacco Leaf": "ورق التبغ",
-    "Hay": "تبن",
-    "Straw": "قش",
-    "Grass": "عشب",
-    "Moss": "طحلب",
-    "Fern": "سرخس",
-    "Ivy": "لبلاب",
-    "Vine": "كرمة",
-    "Leaves": "أوراق",
-    "Bark": "لحاء",
-    "Roots": "جذور",
-    "Seeds": "بذور",
-    "Flower": "زهرة",
-    "Petals": "بتلات",
-    "Bud": "برعم",
-    "Blossom": "زهر",
-    "Rum": "روم",
-    "Whiskey": "ويسكي",
-    "Wine": "نبيذ",
-    "Champagne": "شمبانيا",
-    "Vodka": "فودكا"
+    "Apple": "تفاح", "Apricot": "مشمش", "Banana": "موز", "Bergamot": "برغموت",
+    "Black Currant": "كشمش أسود", "Blackcurrant": "كشمش أسود", "Blackberry": "توت أسود",
+    "Blueberry": "توت أزرق", "Cherry": "كرز", "Coconut": "جوز الهند", "Fig": "تين",
+    "Grape": "عنب", "Grapefruit": "جريب فروت", "Guava": "جوافة", "Kiwi": "كيوي",
+    "Lemon": "ليمون", "Lime": "ليمون أخضر", "Mango": "مانجا", "Melon": "شمام",
+    "Orange": "برتقال", "Papaya": "بابايا", "Passionfruit": "باشن فروت", "Peach": "خوخ",
+    "Pear": "كمثرى", "Pineapple": "أناناس", "Plum": "برقوق", "Raspberry": "توت العليق",
+    "Strawberry": "فراولة", "Watermelon": "بطيخ", "Dates": "تمر", "Date": "تمر",
+    "Raisin": "زبيب", "Aldehydes": "ألدهيدات", "Amber": "عنبر", "Ambergris": "عنبر",
+    "Amberwood": "خشب العنبر", "Ambroxan": "أمبروكسان", "Ambrette": "أمبريت",
+    "Angelica": "حشيشة الملاك", "Anise": "يانسون", "Artemisia": "أرتيميسيا",
+    "Basil": "ريحان", "Bay Leaf": "ورقة الغار", "Benzoin": "بنزوين",
+    "Birch": "خشب البتولا", "Birch Wood": "خشب البتولا", "Bitter Orange": "برتقال مر",
+    "Black Pepper": "فلفل أسود", "Cardamom": "هال", "Caraway": "كراويا", "Caramel": "كراميل",
+    "Cashmeran": "كشميران", "Cashmere Wood": "خشب الكشمير", "Cedar": "خشب الأرز",
+    "Cedarwood": "خشب الأرز", "Chamomile": "بابونج", "Chocolate": "شوكولاتة",
+    "Cinnamon": "قرفة", "Citrus": "حمضيات", "Citruses": "حمضيات", "Clary Sage": "مريمية",
+    "Clove": "قرنفل", "Coffee": "قهوة", "Coriander": "كزبرة", "Cumin": "كمون",
+    "Cypress": "سرو", "Elemi": "إيلمي", "Fennel": "شمر", "Fir": "تنوب",
+    "Frankincense": "لبان", "Galbanum": "جالبانوم", "Gardenia": "غاردينيا",
+    "Geranium": "إبرة الراعي", "Ginger": "زنجبيل", "Green Notes": "أوراق خضراء",
+    "Green Tea": "شاي أخضر", "Guaiac Wood": "خشب الغاياك", "Hedione": "هيديون",
+    "Honey": "عسل", "Immortelle": "الخالدة", "Incense": "بخور", "Iris": "سوسن",
+    "Iso E Super": "إيزو إي سوبر", "Jasmine": "ياسمين", "Juniper": "عرعر",
+    "Labdanum": "لبدانوم", "Lavender": "خزامى", "Leather": "جلد", "Lemon Verbena": "لويزة",
+    "Licorice": "عرق السوس", "Lily of the Valley": "زنبق الوادي", "Lotus": "لوتس",
+    "Magnolia": "ماغنوليا", "Mandarin": "يوسفي", "Marine Notes": "ملاحظات بحرية",
+    "Sea Notes": "ملاحظات بحرية", "Aquatic Notes": "ملاحظات مائية", "Milk": "حليب",
+    "Mint": "نعناع", "Musk": "مسك", "White Musk": "مسك أبيض", "Black Musk": "مسك أسود",
+    "Myrrh": "مر", "Neroli": "نيرولي", "Nutmeg": "جوزة الطيب", "Oak": "بلوط",
+    "Oakmoss": "طحلب البلوط", "Olibanum": "لبان", "Orange Blossom": "زهر البرتقال",
+    "Orris": "أوريس", "Osmanthus": "أوسمانثوس", "Oud": "عود", "Patchouli": "باتشولي",
+    "Peony": "فاوانيا", "Pepper": "فلفل", "Pine": "صنوبر", "Pink Pepper": "فلفل وردي",
+    "Powdery Notes": "ملاحظات بودرية", "Rose": "ورد", "Rosewood": "خشب الورد",
+    "Saffron": "زعفران", "Sage": "مريمية", "Sandalwood": "خشب الصندل",
+    "Sea Salt": "ملح البحر", "Salt": "ملح", "Smoke": "دخان", "Spices": "توابل",
+    "Spicy Notes": "ملاحظات حارة", "Styrax": "ستيراكس", "Suede": "شمواه",
+    "Sweet Notes": "ملاحظات حلوة", "Tangerine": "يوسفي", "Tar": "قطران", "Tea": "شاي",
+    "Thyme": "زعتر", "Tobacco": "تبغ", "Tonka Bean": "حبوب التونكا", "Tonka": "تونكا",
+    "Tuberose": "مسك الروم", "Vanilla": "فانيليا", "Vetiver": "فيتيفر", "Violet": "بنفسج",
+    "Water Lily": "زنبق الماء", "White Flowers": "زهور بيضاء", "Woody Notes": "ملاحظات خشبية",
+    "Ylang-Ylang": "إيلنغ", "Ylang Ylang": "إيلنغ", "Woods": "أخشاب", "Flowers": "زهور",
+    "Fruits": "فواكه", "Animalic Notes": "ملاحظات حيوانية", "Earthy Notes": "ملاحظات ترابية",
+    "Green": "أخضر", "Fresh": "منعش", "Sweet": "حلو", "Spicy": "حار", "Woody": "خشبي",
+    "Floral": "زهري", "Oriental": "شرقي", "Aromatic": "عشبي", "Gourmand": "غورماند",
+    "Musky": "مسكي", "Resins": "راتنجات", "Balsamic": "بلسمي", "Balsam": "بلسم",
+    "Tolu Balsam": "بلسم طولو", "Peru Balsam": "بلسم بيرو", "Opoponax": "أوبوبوناكس",
+    "Castoreum": "قسطريوم", "Civet": "مسك الزباد", "Tree Moss": "طحلب الشجر",
+    "Wormwood": "شيبة", "Carrot Seed": "بذور الجزر", "Celery Seed": "بذور الكرفس",
+    "Cucumber": "خيار", "Rhubarb": "راوند", "Tomato": "طماطم", "Cocoa": "كاكاو",
+    "Toffee": "توفي", "Candy": "حلوى", "Sugar": "سكر", "Maple Syrup": "شراب القيقب",
+    "Marshmallow": "مارشميلو", "Cream": "كريمة", "Butter": "زبدة", "Popcorn": "فشار",
+    "Bread": "خبز", "Rice": "أرز", "Oat": "شوفان", "Condensed Milk": "حليب مكثف",
+    "Almond": "لوز", "Hazelnut": "بندق", "Pistachio": "فستق", "Walnut": "جوز",
+    "Chestnut": "كستناء", "Nutty Notes": "ملاحظات مكسرات", "Mineral Notes": "ملاحظات معدنية",
+    "Metallic": "معدني", "Petrichor": "رائحة المطر", "Rain Notes": "ملاحظات المطر",
+    "Ocean": "محيط", "Seaweed": "طحالب البحر", "Algae": "طحالب", "Driftwood": "خشب البحر",
+    "Sand": "رمل", "Stone": "حجر", "Fur": "فرو", "Wool": "صوف", "Cotton": "قطن",
+    "Linen": "كتان", "Silk": "حرير", "Paper": "ورق", "Ink": "حبر",
+    "Tobacco Leaf": "ورق التبغ", "Hay": "تبن", "Straw": "قش", "Grass": "عشب",
+    "Moss": "طحلب", "Fern": "سرخس", "Ivy": "لبلاب", "Vine": "كرمة", "Leaves": "أوراق",
+    "Bark": "لحاء", "Roots": "جذور", "Seeds": "بذور", "Flower": "زهرة",
+    "Petals": "بتلات", "Bud": "برعم", "Blossom": "زهر", "Rum": "روم",
+    "Whiskey": "ويسكي", "Wine": "نبيذ", "Champagne": "شمبانيا", "Vodka": "فودكا"
 };
 
 const NOTE_KEYS = Object.keys(NOTE_TRANSLATIONS).sort((a, b) => b.length - a.length);
@@ -496,13 +326,52 @@ const perfumeInputEl = document.getElementById('perfumeInput');
 const resultDiv = document.getElementById('result');
 const notFoundDiv = document.getElementById('notFound');
 
-document.getElementById('searchBtn').addEventListener('click', () => {
-    searchPerfume(perfumeInputEl.value);
-});
+if (perfumeInputEl) {
+    perfumeInputEl.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') searchPerfume(perfumeInputEl.value);
+    });
+}
 
-perfumeInputEl.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') searchPerfume(perfumeInputEl.value);
-});
+const searchBtn = document.getElementById('searchBtn');
+if (searchBtn) {
+    searchBtn.addEventListener('click', () => searchPerfume(perfumeInputEl.value));
+}
+
+// ==========================================
+// تبديل التبويبات
+// ==========================================
+function switchTab(tab) {
+    const searchPanel = document.getElementById('tabSearch');
+    const blendPanel = document.getElementById('tabBlend');
+    const searchBtnTab = document.getElementById('tabSearchBtn');
+    const blendBtnTab = document.getElementById('tabBlendBtn');
+
+    if (!searchPanel || !blendPanel) return;
+
+    if (tab === 'blend') {
+        searchPanel.classList.add('hidden');
+        blendPanel.classList.remove('hidden');
+        if (searchBtnTab) {
+            searchBtnTab.classList.remove('active');
+            searchBtnTab.setAttribute('aria-selected', 'false');
+        }
+        if (blendBtnTab) {
+            blendBtnTab.classList.add('active');
+            blendBtnTab.setAttribute('aria-selected', 'true');
+        }
+    } else {
+        blendPanel.classList.add('hidden');
+        searchPanel.classList.remove('hidden');
+        if (blendBtnTab) {
+            blendBtnTab.classList.remove('active');
+            blendBtnTab.setAttribute('aria-selected', 'false');
+        }
+        if (searchBtnTab) {
+            searchBtnTab.classList.add('active');
+            searchBtnTab.setAttribute('aria-selected', 'true');
+        }
+    }
+}
 
 async function loadExternalPerfumes() {
     const statusEl = document.getElementById('dbStatus');
@@ -712,6 +581,8 @@ function searchPerfume(query) {
     const q = normalize(rawQuery);
     if (!q) return;
 
+    switchTab('search');
+
     resultDiv.classList.add('hidden');
     notFoundDiv.classList.add('hidden');
 
@@ -771,6 +642,7 @@ function searchPerfume(query) {
 }
 
 function renderExternalList(matches, query) {
+    switchTab('search');
     currentExternalList = matches;
     const shown = matches.slice(0, 30);
 
@@ -784,7 +656,7 @@ function renderExternalList(matches, query) {
                 </span>
             `).join('')}
         </div>
-        ${matches.length > 30 ? `<p class="hint" style="margin-top:10px">تظهر أول 30 نتيجة فقط. اكتب اسماً أدق لتقليل النتائج.</p>` : ""}
+        ${matches.length > 30 ? `<p class="hint">تظهر أول 30 نتيجة فقط. اكتب اسماً أدق لتقليل النتائج.</p>` : ""}
     `;
     resultDiv.classList.remove('hidden');
 }
@@ -803,6 +675,7 @@ function notesSection(title, arr) {
 }
 
 function renderPerfume(p) {
+    switchTab('search');
     currentPerfume = p;
     currentCalc = { size: 50, conc: 0.15 };
 
@@ -884,11 +757,11 @@ function buildRecipeHTML(p, size, conc) {
         const rows = notes.map(n => {
             const ml = +each.toFixed(2);
             const drops = Math.max(1, Math.round(each * 20));
-            return `<div class="recipe-note-row"><span>${esc(displayNote(n))}</span><span>${ml} مل ≈ ${drops} قطرة</span></div>`;
+            return `<div class="recipe-note-row"><span>${esc(displayNote(n))}</span><span dir="ltr">${ml} مل ≈ ${drops} قطرة</span></div>`;
         }).join("");
 
         return `<div class="recipe-layer">
-            <div class="recipe-layer-head"><strong>${name}</strong><span>${oil} مل (${layerPct}%)</span></div>
+            <div class="recipe-layer-head"><strong>${name}</strong><span dir="ltr">${oil} مل (${layerPct}%)</span></div>
             ${rows}
         </div>`;
     }
@@ -898,14 +771,14 @@ function buildRecipeHTML(p, size, conc) {
         ${layer("القلب (Heart)", p.heart || [], heartOil, pct.heart)}
         ${layer("القاعدة (Base)", p.base || [], baseOil, pct.base)}
         <div class="recipe-layer">
-            <div class="recipe-layer-head"><strong>ملخص التركيب</strong><span>${size} مل</span></div>
-            <div class="recipe-note-row"><span>إجمالي الزيوت العطرية (${Math.round(conc * 100)}%)</span><span>${totalOil} مل</span></div>
-            <div class="recipe-note-row"><span>الكحول الإيثيلي 96%</span><span>${alcohol} مل</span></div>
-            <div class="recipe-note-row"><span>ماء مقطر</span><span>${water} مل</span></div>
-            <div class="recipe-note-row"><span>مثبت</span><span>${fix} مل</span></div>
-            <div class="recipe-note-row total"><span>الإجمالي</span><span>${size} مل</span></div>
+            <div class="recipe-layer-head"><strong>ملخص التركيب</strong><span dir="ltr">${size} مل</span></div>
+            <div class="recipe-note-row"><span>إجمالي الزيوت العطرية (${Math.round(conc * 100)}%)</span><span dir="ltr">${totalOil} مل</span></div>
+            <div class="recipe-note-row"><span>الكحول الإيثيلي 96%</span><span dir="ltr">${alcohol} مل</span></div>
+            <div class="recipe-note-row"><span>ماء مقطر</span><span dir="ltr">${water} مل</span></div>
+            <div class="recipe-note-row"><span>مثبت</span><span dir="ltr">${fix} مل</span></div>
+            <div class="recipe-note-row total"><span>الإجمالي</span><span dir="ltr">${size} مل</span></div>
         </div>
-        <p class="hint" style="margin-top:8px">1 مل ≈ 20 قطرة — الأرقام تقريبية ويمكن تعديلها حسب ذوقك.</p>
+        <p class="hint">1 مل ≈ 20 قطرة — الأرقام تقريبية ويمكن تعديلها حسب ذوقك.</p>
     `;
 }
 
@@ -970,8 +843,8 @@ function initBlendControls() {
     if (ratioEl) {
         const update = () => {
             const v = Number(ratioEl.value);
-            if (ratioLabel) ratioLabel.textContent = v + '%';
-            if (ratioBLabel) ratioBLabel.textContent = (100 - v) + '%';
+            if (ratioLabel) ratioLabel.textContent = `${v}%`;
+            if (ratioBLabel) ratioBLabel.textContent = `${100 - v}%`;
         };
         ratioEl.addEventListener('input', update);
         update();
@@ -1173,21 +1046,21 @@ function renderBlendResult(res) {
         </div>
 
         <div class="recipe-box">
-            <h4>🧪 وصفة الخلط النهائية (${res.size} مل — ${concText})</h4>
+            <h4>🧪 وصفة الخلط النهائية (<span dir="ltr">${res.size} مل — ${concText}</span>)</h4>
             <div class="recipe-layer">
-                <div class="recipe-layer-head"><strong>الزيوت العطرية</strong><span>${res.totalOil} مل</span></div>
+                <div class="recipe-layer-head"><strong>الزيوت العطرية</strong><span dir="ltr">${res.totalOil} مل</span></div>
                 <div class="recipe-note-row">
                     <span>زيت ${esc(cleanPerfumeName(res.a.name))} (${res.ratioA}%)</span>
-                    <span>${res.oilA} مل ≈ ${dropsA} قطرة</span>
+                    <span dir="ltr">${res.oilA} مل ≈ ${dropsA} قطرة</span>
                 </div>
                 <div class="recipe-note-row">
                     <span>زيت ${esc(cleanPerfumeName(res.b.name))} (${res.ratioB}%)</span>
-                    <span>${res.oilB} مل ≈ ${dropsB} قطرة</span>
+                    <span dir="ltr">${res.oilB} مل ≈ ${dropsB} قطرة</span>
                 </div>
-                <div class="recipe-note-row"><span>الكحول الإيثيلي 96%</span><span>${res.alcohol} مل</span></div>
-                <div class="recipe-note-row"><span>ماء مقطر</span><span>${res.water} مل</span></div>
-                <div class="recipe-note-row"><span>مثبت</span><span>${res.fix} مل</span></div>
-                <div class="recipe-note-row total"><span>الإجمالي</span><span>${res.size} مل</span></div>
+                <div class="recipe-note-row"><span>الكحول الإيثيلي 96%</span><span dir="ltr">${res.alcohol} مل</span></div>
+                <div class="recipe-note-row"><span>ماء مقطر</span><span dir="ltr">${res.water} مل</span></div>
+                <div class="recipe-note-row"><span>مثبت</span><span dir="ltr">${res.fix} مل</span></div>
+                <div class="recipe-note-row total"><span>الإجمالي</span><span dir="ltr">${res.size} مل</span></div>
             </div>
         </div>
 
@@ -1205,7 +1078,9 @@ function renderBlendResult(res) {
     `;
 
     blendResult.classList.remove('hidden');
-    blendResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setTimeout(() => {
+        blendResult.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
 }
 
 function copyBlendRecipe() {
@@ -1287,8 +1162,12 @@ function useCurrentInBlend() {
     const inputA = document.getElementById('blendAInput');
     if (inputA) inputA.value = currentPerfume.name;
 
+    switchTab('blend');
+
     const section = document.querySelector('.blend-section');
-    if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (section) {
+        setTimeout(() => section.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    }
     showToast("تم اختيار العطر الأول — اختر الزيت الثاني");
 }
 
@@ -1296,7 +1175,8 @@ function useCurrentInBlend() {
 // 7) التركيب المخصص عند عدم وجود العطر
 // ==========================================
 function generateCustom() {
-    const fam = document.getElementById('familySelect').value;
+    const famSelect = document.getElementById('familySelect');
+    const fam = famSelect ? famSelect.value : 'oriental';
     const customs = {
         oriental: {
             name: "مزيج شرقي ملكي",
