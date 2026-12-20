@@ -3,49 +3,208 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مِزاج العطور - أداة تركيب العطور</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <title>الكيميائي — مختبر العطور</title>
+    <link rel="stylesheet" href="style.css?v=6">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Montserrat:wght@400;500;600&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
     <div class="container">
-        <header>
-            <h1>✨ مِزاج العطور</h1>
-            <p>اكتب اسم العطر لتعرف مكوناته وطريقة تركيبه</p>
+        <header class="hero">
+            <div class="brand-logo" aria-label="شعار الكيميائي للعطور">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img">
+                    <defs>
+                        <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#F6E27A"/>
+                            <stop offset="30%" stop-color="#D4AF37"/>
+                            <stop offset="65%" stop-color="#AA7C11"/>
+                            <stop offset="100%" stop-color="#F3E5AB"/>
+                        </linearGradient>
+                    </defs>
+                    <g transform="translate(200, 72)" fill="none" stroke="url(#goldGradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="0,-46 10,-36 0,-26 -10,-36" fill="url(#goldGradient)" stroke="none"/>
+                        <rect x="-8" y="-22" width="16" height="10" rx="1"/>
+                        <line x1="-12" y1="-22" x2="12" y2="-22"/>
+                        <path d="M -8,-12 L -30,22 Q -34,30 -24,34 L 24,34 Q 34,30 30,22 L 8,-12 Z"/>
+                        <path d="M -22,18 Q 0,13 22,18" stroke-width="1.2" opacity="0.8"/>
+                        <circle cx="0" cy="24" r="2" fill="url(#goldGradient)" stroke="none"/>
+                        <path d="M 38,-18 Q 38,-10 46,-10 Q 38,-10 38,-2 Q 38,-10 30,-10 Q 38,-10 38,-18 Z" fill="url(#goldGradient)" stroke="none" opacity="0.9"/>
+                        <circle cx="-36" cy="4" r="1.5" fill="url(#goldGradient)" stroke="none" opacity="0.7"/>
+                    </g>
+                    <text x="200" y="152" text-anchor="middle" font-family="'Amiri', 'Traditional Arabic', serif" font-size="42" font-weight="700" fill="url(#goldGradient)">الكيميائي</text>
+                    <g stroke="url(#goldGradient)" stroke-width="1" opacity="0.75">
+                        <line x1="110" y1="168" x2="188" y2="168"/>
+                        <polygon points="200,164 204,168 200,172 196,168" fill="url(#goldGradient)" stroke="none"/>
+                        <line x1="212" y1="168" x2="290" y2="168"/>
+                    </g>
+                    <text x="200" y="192" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="10.5" letter-spacing="5" fill="#E5D3A3" opacity="0.92">PARFUMS • ALCHEMIST</text>
+                </svg>
+            </div>
+            <p class="subtitle">مختبر تحليل وتركيب العطور الفاخرة — من هرم المكونات إلى وصفة الخلط الدقيقة</p>
+            <div id="dbStatus" class="db-status">جاري تحميل قاعدة العطور...</div>
         </header>
 
-        <div class="search-box">
-            <input type="text" id="perfumeInput" placeholder="مثال: Sauvage, Khamrah, Aventus..." autocomplete="off">
-            <button id="searchBtn">ابحث</button>
-        </div>
+        <nav class="tabs" role="tablist" aria-label="أقسام الموقع">
+            <button class="tab-btn active" id="tabSearchBtn" role="tab" aria-selected="true" onclick="switchTab('search')">
+                <span>🔍</span> تحليل عطر
+            </button>
+            <button class="tab-btn" id="tabBlendBtn" role="tab" aria-selected="false" onclick="switchTab('blend')">
+                <span>🧪</span> دمج زيتين
+            </button>
+            <button class="tab-btn" id="tabTasteBtn" role="tab" aria-selected="false" onclick="switchTab('taste')">
+                <span>🎯</span> تجربة الزبون
+            </button>
+        </nav>
 
-        <div class="suggestions" id="suggestions">
-            <span onclick="searchPerfume('Sauvage')">Sauvage</span>
-            <span onclick="searchPerfume('Khamrah')">Khamrah</span>
-            <span onclick="searchPerfume('Aventus')">Aventus</span>
-            <span onclick="searchPerfume('Baccarat')">Baccarat 540</span>
-            <span onclick="searchPerfume('Hawas')">Hawas</span>
-        </div>
+        <!-- تبويب البحث -->
+        <section id="tabSearch" class="tab-panel">
+            <div class="panel search-panel">
+                <div class="search-box">
+                    <div class="input-wrap">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="M20 20l-3.5-3.5"></path>
+                        </svg>
+                        <input type="text" id="perfumeInput" placeholder="اكتب اسم العطر أو الماركة..." autocomplete="off">
+                    </div>
+                    <button id="searchBtn">ابحث</button>
+                </div>
 
-        <div id="result" class="result-card hidden">
-            <!-- النتيجة تظهر هنا عبر JS -->
-        </div>
-
-        <div id="notFound" class="not-found hidden">
-            <h3>لم نجد هذا العطر في القاعدة حالياً 😔</h3>
-            <p>يمكنك تجربة الأسماء المقترحة أو اختيار عائلة عطرية لتركيب مزيج مخصص:</p>
-            <div class="custom-builder">
-                <select id="familySelect">
-                    <option value="oriental">عطور شرقية (عود وعنبر)</option>
-                    <option value="fresh">عطور منعشة (حمضيات وبحرية)</option>
-                    <option value="woody">عطور خشبية (أرز وصندل)</option>
-                    <option value="floral">عطور زهرية (ورد وياسمين)</option>
-                </select>
-                <button onclick="generateCustom()">تركيب مخصص</button>
+                <div class="suggestions" id="suggestions">
+                    <span onclick="searchPerfume('Sauvage')">Sauvage</span>
+                    <span onclick="searchPerfume('Khamrah')">خمرة</span>
+                    <span onclick="searchPerfume('Aventus')">Aventus</span>
+                    <span onclick="searchPerfume('Layton')">Layton</span>
+                    <span onclick="searchPerfume('Hawas')">Hawas</span>
+                    <span onclick="searchPerfume('أميرة العرب')">أميرة العرب</span>
+                    <span onclick="searchPerfume('مسك الطهارة')">مسك الطهارة</span>
+                    <span onclick="searchPerfume('فخر الرجال')">فخر الرجال</span>
+                    <span onclick="searchPerfume('Eros')">Eros</span>
+                    <span onclick="searchPerfume('Baccarat')">Baccarat 540</span>
+                </div>
             </div>
-        </div>
+
+            <div id="result" class="result-card hidden"></div>
+
+            <div id="notFound" class="not-found hidden">
+                <h3>لم نجد هذا العطر في القاعدة حالياً 😔</h3>
+                <p>يمكنك تجربة الأسماء المقترحة أو اختيار عائلة عطرية لتركيب مزيج مخصص:</p>
+                <div class="custom-builder">
+                    <select id="familySelect">
+                        <option value="oriental">عطور شرقية (عود وعنبر)</option>
+                        <option value="fresh">عطور منعشة (حمضيات وبحرية)</option>
+                        <option value="woody">عطور خشبية (أرز وصندل)</option>
+                        <option value="floral">عطور زهرية (ورد وياسمين)</option>
+                    </select>
+                    <button onclick="generateCustom()">تركيب مخصص</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- تبويب الدمج -->
+        <section id="tabBlend" class="tab-panel hidden">
+            <div class="panel blend-section">
+                <div class="panel-head">
+                    <span class="step-badge">02</span>
+                    <div>
+                        <h2>مختبر الدمج — توليد عطر ثالث</h2>
+                        <p>اختر زيتين، حدد النسبة والحجم والتركيز، واحصل على وصفة خلط دقيقة</p>
+                    </div>
+                </div>
+
+                <div class="blend-grid">
+                    <div class="blend-picker">
+                        <label for="blendAInput">الزيت الأول</label>
+                        <input type="text" id="blendAInput" placeholder="مثال: Sauvage أو خمرة" autocomplete="off">
+                        <div class="autocomplete-list hidden" id="blendAList"></div>
+                    </div>
+                    <div class="blend-picker">
+                        <label for="blendBInput">الزيت الثاني</label>
+                        <input type="text" id="blendBInput" placeholder="مثال: فخر الرجال أو Layton" autocomplete="off">
+                        <div class="autocomplete-list hidden" id="blendBList"></div>
+                    </div>
+                </div>
+
+                <div class="ratio-row">
+                    <div class="ratio-labels">
+                        <span>الزيت الأول: <strong id="ratioLabel" dir="ltr">50%</strong></span>
+                        <span>الزيت الثاني: <strong id="ratioBLabel" dir="ltr">50%</strong></span>
+                    </div>
+                    <input type="range" id="blendRatio" min="10" max="90" step="5" value="50">
+                </div>
+
+                <div class="blend-controls">
+                    <select id="blendSize" aria-label="حجم القارورة">
+                        <option value="30">30 مل</option>
+                        <option value="50" selected>50 مل</option>
+                        <option value="100">100 مل</option>
+                    </select>
+                    <select id="blendConc" aria-label="التركيز">
+                        <option value="0.10">EDT 10%</option>
+                        <option value="0.15" selected>EDP 15%</option>
+                        <option value="0.20">Extrait 20%</option>
+                    </select>
+                    <button id="blendBtn">توليد العطر الثالث ✨</button>
+                </div>
+            </div>
+            <div id="blendResult" class="result-card hidden"></div>
+        </section>
+
+        <!-- تبويب تجربة الزبون -->
+        <section id="tabTaste" class="tab-panel hidden">
+            <div class="panel taste-panel">
+                <div class="panel-head">
+                    <span class="step-badge">03</span>
+                    <div>
+                        <h2>تجربة الزبون — تحليل الذوق والترشيح</h2>
+                        <p>أضف كل عطر يجرّبه الزبون مع تقييمه، وسنحدد الأفضل له ونقترح عطوراً جديدة تناسب ذوقه</p>
+                    </div>
+                </div>
+
+                <div class="taste-picker-wrap">
+                    <input type="text" id="tasteInput" placeholder="ابحث عن عطر جربه الزبون... مثال: Layton، خمرة، Eros" autocomplete="off">
+                    <div class="autocomplete-list hidden" id="tasteAutocomplete"></div>
+                </div>
+
+                <div id="tastePreview" class="taste-preview hidden">
+                    <div id="tastePreviewInfo"></div>
+                    <div class="rating-grid">
+                        <button class="rating-btn love" onclick="confirmAddTaste(2)">❤️ يعجبني جداً</button>
+                        <button class="rating-btn like" onclick="confirmAddTaste(1)">👍 يعجبني</button>
+                        <button class="rating-btn neutral" onclick="confirmAddTaste(0)">😐 قليل</button>
+                        <button class="rating-btn dislike" onclick="confirmAddTaste(-1)">👎 لم يعجبني</button>
+                    </div>
+                    <div class="taste-preview-actions">
+                        <span class="hint" style="margin:0">اضغط على التقييم لإضافته للقائمة</span>
+                        <button class="btn-secondary" onclick="cancelTastePreview()">إلغاء</button>
+                    </div>
+                </div>
+
+                <div class="taste-list-head">
+                    <h3 id="tasteCount">قائمة التجارب (0)</h3>
+                    <button class="btn-secondary" onclick="clearTasteList()">تفريغ القائمة</button>
+                </div>
+                <div id="tasteListItems"></div>
+
+                <div class="taste-actions">
+                    <button class="btn-gold-main" onclick="analyzeTasteAndRecommend()">اختر أفضل عطر للزبون ✨</button>
+                    <button class="btn-secondary" onclick="blendTopTwoTasted()">🧪 دمج أفضل عطرين</button>
+                </div>
+            </div>
+
+            <div id="tasteResult" class="result-card hidden"></div>
+        </section>
+
+        <footer class="footer">
+            <span class="footer-gold">الكيميائي</span> • PARFUMS ALCHEMIST — البيانات من قاعدة Scento المفتوحة + قاعدة عربية محلية
+        </footer>
     </div>
 
-    <script src="app.js"></script>
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js?v=6"></script>
+    <script src="men_perfumes.js?v=2"></script>
 </body>
 </html>
