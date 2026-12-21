@@ -74,7 +74,6 @@ let lastBlend = null;
 let currentPerfume = null;
 let currentCalc = { size: 50, conc: 0.15 };
 
-// حالة تبويب تجربة الزبون
 let selectedTastePerfume = null;
 let tasteList = [];
 const TASTE_STORAGE_KEY = "alchemist_taste_list_v1";
@@ -89,9 +88,6 @@ if (perfumeInputEl) {
 const searchBtn = document.getElementById('searchBtn');
 if (searchBtn) searchBtn.addEventListener('click', () => searchPerfume(perfumeInputEl.value));
 
-// ==========================================
-// تبديل التبويبات
-// ==========================================
 function switchTab(tab) {
     const tabs = [
         { key: 'search', panel: 'tabSearch', btn: 'tabSearchBtn' },
@@ -283,7 +279,7 @@ function concLabel(conc) {
 }
 
 // ==========================================
-// 5) البحث والعرض
+// 5) البحث والعرض + مكتشف البدائل
 // ==========================================
 function searchPerfume(query) {
     const rawQuery = String(query || "").trim();
@@ -371,6 +367,15 @@ function renderPerfume(p) {
         ${notesSection("مكونات المقدمة (Top Notes)", p.top || [])}
         ${notesSection("مكونات القلب (Heart Notes)", p.heart || [])}
         ${notesSection("مكونات القاعدة (Base Notes)", p.base || [])}
+
+        <div class="perfume-actions">
+            <button class="btn-secondary" onclick="findSimilarPerfumes()">🔄 عطور شبيهة / بدائل</button>
+            <button class="btn-secondary" onclick="useCurrentInBlend()">🧪 استخدم في خلط</button>
+            ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" class="source-link">المصدر ↗</a>` : ""}
+        </div>
+
+        <div id="dupeContainer" class="hidden" style="margin-top:14px"></div>
+
         <div class="recipe-box">
             <h4>🧪 حاسبة التركيب ونسب الخلط</h4>
             <div class="calc-controls">
@@ -387,14 +392,123 @@ function renderPerfume(p) {
             </div>
             <div id="recipeContent"></div>
         </div>
-        <div class="perfume-actions">
-            <button class="btn-secondary" onclick="useCurrentInBlend()">🧪 استخدم هذا العطر في خلط</button>
-            ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" class="source-link">المصدر ↗</a>` : ""}
-        </div>
     `;
     resultDiv.classList.remove('hidden');
     updateRecipeContent();
     resultDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function getCanonicalNoteSet(p) {
+    const notes = [...(p.top || []), ...(p.heart || []), ...(p.base || [])];
+    const set = new Set();
+    notes.forEach(n => {
+        const key = normalize(displayNote(n));
+        if (key) set.add(key);
+    });
+    return set;
+}
+
+function findSimilarPerfumes() {
+    if (!currentPerfume) return;
+    const container = document.getElementById('dupeContainer');
+    if (!container) return;
+
+    const target = currentPerfume;
+    const targetSet = getCanonicalNoteSet(target);
+    if (!targetSet.size) {
+        showToast("⚠️ لا توجد مكونات كافية للمقارنة");
+        return;
+    }
+
+    const targetFam = getFamily(target);
+    const targetGender = translateGender(target.gender);
+    const targetNameNorm = normalize(target.name);
+    const targetBrandNorm = normalize(target.brand || "");
+
+    const scored = [];
+    for (const p of allPerfumes) {
+        if (normalize(p.name) === targetNameNorm && normalize(p.brand || "") === targetBrandNorm) continue;
+        const candSet = getCanonicalNoteSet(p);
+        if (!candSet.size) continue;
+
+        let intersection = 0;
+        const shared = [];
+        candSet.forEach(k => {
+            if (targetSet.has(k)) { intersection++; shared.push(k); }
+        });
+        if (intersection === 0) continue;
+
+        const union = targetSet.size + candSet.size - intersection;
+        const jaccard = intersection / union;
+        const fam = getFamily(p);
+        const sameFam = fam === targetFam;
+        const gender = translateGender(p.gender);
+        const sameGender = targetGender && gender && gender === targetGender;
+
+        if (jaccard < 0.14 && !(sameFam && intersection >= 3)) continue;
+
+        let pct = 42 + jaccard * 52;
+        if (sameFam) pct += 6;
+        if (sameGender) pct += 3;
+        pct = Math.min(99, Math.round(pct));
+        if (pct < 58) continue;
+
+        scored.push({ p, pct, shared, fam, gender, sameFam });
+    }
+
+    scored.sort((a, b) => b.pct - a.pct || b.shared.length - a.shared.length);
+    const topDupes = scored.slice(0, 8);
+    window._currentDupes = topDupes;
+
+    if (!topDupes.length) {
+        container.innerHTML = `<div class="section-title">🔄 عطور شبيهة / بدائل</div>
+        <p class="hint">لم نجد بدائل قريبة بدرجة كافية لهذا العطر في القاعدة الحالية.</p>`;
+        container.classList.remove('hidden');
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="section-title">🔄 عطور شبيهة / بدائل (${topDupes.length})</div>
+        <p class="hint" style="margin-top:0;margin-bottom:10px">مرتبة حسب نسبة تشابه المكونات مع <strong>${esc(target.name)}</strong></p>
+        ${topDupes.map((d, i) => `
+            <div class="suggest-card ${i === 0 ? 'top1' : ''}">
+                <div class="suggest-head">
+                    <div class="suggest-name">${i === 0 ? '🥇 ' : ''}${esc(d.p.name)}</div>
+                    <div class="match-badge">تشابه ${d.pct}%</div>
+                </div>
+                <div class="suggest-brand">${esc(d.p.brand || 'غير معروف')} ${d.fam ? '• ' + esc(d.fam) : ''}</div>
+                <div class="notes-list" style="margin-bottom:8px">
+                    ${d.shared.slice(0, 5).map(n => `<span class="note-tag shared">${esc(n)}</span>`).join('')}
+                    ${d.shared.length > 5 ? `<span class="note-tag">+${d.shared.length - 5}</span>` : ''}
+                </div>
+                <div class="suggest-reason">يشارك ${d.shared.length} مكون${d.sameFam ? ' • نفس العائلة العطرية' : ''}</div>
+                <div class="suggest-actions">
+                    <button class="btn-secondary" onclick="openDupePerfume(${i})">🔍 عرض المكونات</button>
+                    <button class="btn-secondary" onclick="blendWithDupe(${i})">🧪 دمج معه</button>
+                </div>
+            </div>
+        `).join('')}
+    `;
+    container.classList.remove('hidden');
+    setTimeout(() => container.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+}
+
+function openDupePerfume(idx) {
+    const d = window._currentDupes?.[idx];
+    if (d?.p) renderPerfume(d.p);
+}
+
+function blendWithDupe(idx) {
+    const d = window._currentDupes?.[idx];
+    if (!d?.p || !currentPerfume) return;
+    selectedBlendA = currentPerfume;
+    selectedBlendB = d.p;
+    const inputA = document.getElementById('blendAInput');
+    const inputB = document.getElementById('blendBInput');
+    if (inputA) inputA.value = currentPerfume.name;
+    if (inputB) inputB.value = d.p.name;
+    switchTab('blend');
+    setTimeout(() => onBlendClick(), 100);
 }
 
 function onCalcChange(type, val) {
@@ -706,7 +820,7 @@ async function copyText(text) {
     try {
         if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(text);
-            showToast("✅ تم نسخ وصفة الخلط");
+            showToast("✅ تم نسخ النص");
             return;
         }
     } catch (e) {}
@@ -717,7 +831,7 @@ async function copyText(text) {
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast("✅ تم نسخ وصفة الخلط"); }
+    try { document.execCommand('copy'); showToast("✅ تم نسخ النص"); }
     catch (e) { showToast("⚠️ تعذر النسخ، انسخ النص يدوياً"); }
     document.body.removeChild(ta);
 }
@@ -744,7 +858,7 @@ function useCurrentInBlend() {
 }
 
 // ==========================================
-// 7) تبويب تجربة الزبون (Taste / Recommendation)
+// 7) تبويب تجربة الزبون
 // ==========================================
 function loadTasteList() {
     try {
@@ -925,28 +1039,15 @@ function getPerfumeNoteKeys(p) {
     return set;
 }
 
-function viewTasteItemPerfume(idx) {
-    const item = tasteList[idx];
-    if (!item) return;
-    const full = allPerfumes.find(p => normalize(p.name) === normalize(item.name) && normalize(p.brand || "") === normalize(item.brand || "")) || item;
-    renderPerfume(full);
-}
-
 function analyzeTasteAndRecommend() {
     const resEl = document.getElementById('tasteResult');
     if (!resEl) return;
     if (!tasteList.length) { showToast("⚠️ أضف عطراً واحداً على الأقل مع تقييمه أولاً"); return; }
 
-    // 1) الأفضل فيما جرّب
     const sortedTasted = [...tasteList].sort((a, b) => b.score - a.score);
     const bestTried = sortedTasted[0];
 
-    // 2) بناء بصمة الذوق
-    const posNoteWeights = {};
-    const negNoteWeights = {};
-    const posFamilyWeights = {};
-    const negFamilyWeights = {};
-    const posGenderCount = {};
+    const posNoteWeights = {}, negNoteWeights = {}, posFamilyWeights = {}, negFamilyWeights = {}, posGenderCount = {};
 
     tasteList.forEach(item => {
         const score = Number(item.score);
@@ -969,10 +1070,8 @@ function analyzeTasteAndRecommend() {
     const topPosNotes = Object.entries(posNoteWeights).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
     const topNegNotes = Object.entries(negNoteWeights).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
     const topPosFamilies = Object.entries(posFamilyWeights).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
-    const topNegFamilies = Object.entries(negFamilyWeights).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
     const preferredGender = Object.entries(posGenderCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
 
-    // 3) ترشيح عطور جديدة
     const tastedKeys = new Set(tasteList.map(x => normalize(x.name) + "|" + normalize(x.brand || "")));
     const candidates = allPerfumes.filter(p => !tastedKeys.has(normalize(p.name) + "|" + normalize(p.brand || "")));
 
@@ -980,25 +1079,20 @@ function analyzeTasteAndRecommend() {
         const keys = getPerfumeNoteKeys(p);
         const fam = getFamily(p);
         let score = 50;
-
         let posHits = 0;
         keys.forEach(k => { if (posNoteWeights[k]) posHits += posNoteWeights[k]; });
         score += Math.min(35, posHits * 3.5);
-
         if (fam && posFamilyWeights[fam]) score += Math.min(14, posFamilyWeights[fam] * 4);
 
         let negHits = 0;
         keys.forEach(k => { if (negNoteWeights[k]) negHits += negNoteWeights[k]; });
         score -= Math.min(35, negHits * 4);
-
         if (fam && negFamilyWeights[fam]) score -= Math.min(12, negFamilyWeights[fam] * 4);
 
         const g = translateGender(p.gender);
         if (preferredGender && g === preferredGender) score += 5;
 
         const pct = Math.max(42, Math.min(98, Math.round(score)));
-
-        // سبب الترشيح
         const sharedPosRaw = [...(p.top || []), ...(p.heart || []), ...(p.base || [])]
             .filter(n => posNoteWeights[normalize(n)] || posNoteWeights[normalize(displayNote(n))])
             .map(n => displayNote(n));
@@ -1009,12 +1103,10 @@ function analyzeTasteAndRecommend() {
         if (fam && posFamilyWeights[fam]) reasons.push(`ينتمي للعائلة المحبوبة: ${fam}`);
         if (preferredGender && g === preferredGender) reasons.push(`مناسب للفئة المفضلة: ${g}`);
         if (negHits === 0 && topNegNotes.length) reasons.push(`خالٍ من المكونات التي نفّر منها`);
-        if (!reasons.length) reasons.push(`عطر مميز بتقييم وتوازن عالي قريب من ذوق الزبون`);
-
+        if (!reasons.length) reasons.push(`عطر مميز بتوازن عالي قريب من ذوق الزبون`);
         return { p, pct, reason: reasons.join(" • "), fam, gender: g };
     }).sort((a, b) => b.pct - a.pct).slice(0, 5);
 
-    // 4) عرض النتائج
     const bestFull = allPerfumes.find(p => normalize(p.name) === normalize(bestTried.name) && normalize(p.brand || "") === normalize(bestTried.brand || "")) || bestTried;
 
     resEl.innerHTML = `
@@ -1078,17 +1170,12 @@ function openSuggestedPerfume(idx) {
 function blendBestWithSuggested(idx) {
     const rep = window._tasteReport;
     if (!rep) return;
-    const best = rep.bestTried;
-    const sug = rep.scored?.[idx]?.p;
+    const best = rep.bestTried, sug = rep.scored?.[idx]?.p;
     if (!best || !sug) return;
-
-    selectedBlendA = best;
-    selectedBlendB = sug;
-    const inputA = document.getElementById('blendAInput');
-    const inputB = document.getElementById('blendBInput');
+    selectedBlendA = best; selectedBlendB = sug;
+    const inputA = document.getElementById('blendAInput'), inputB = document.getElementById('blendBInput');
     if (inputA) inputA.value = best.name;
     if (inputB) inputB.value = sug.name;
-
     switchTab('blend');
     setTimeout(() => onBlendClick(), 100);
 }
@@ -1098,14 +1185,10 @@ function blendTopTwoTasted() {
     const sorted = [...tasteList].sort((a, b) => b.score - a.score);
     const a = allPerfumes.find(p => normalize(p.name) === normalize(sorted[0].name) && normalize(p.brand || "") === normalize(sorted[0].brand || "")) || sorted[0];
     const b = allPerfumes.find(p => normalize(p.name) === normalize(sorted[1].name) && normalize(p.brand || "") === normalize(sorted[1].brand || "")) || sorted[1];
-
-    selectedBlendA = a;
-    selectedBlendB = b;
-    const inputA = document.getElementById('blendAInput');
-    const inputB = document.getElementById('blendBInput');
+    selectedBlendA = a; selectedBlendB = b;
+    const inputA = document.getElementById('blendAInput'), inputB = document.getElementById('blendBInput');
     if (inputA) inputA.value = a.name;
     if (inputB) inputB.value = b.name;
-
     switchTab('blend');
     setTimeout(() => onBlendClick(), 100);
 }
@@ -1128,7 +1211,7 @@ function copyTasteReport() {
 }
 
 // ==========================================
-// 8) التركيب المخصص
+// 8) التركيب المخصص والتشغيل
 // ==========================================
 function generateCustom() {
     const famSelect = document.getElementById('familySelect');
@@ -1143,9 +1226,6 @@ function generateCustom() {
     renderPerfume({ name: c.name, brand: "تركيب مخصص", family: "مخصص", gender: "للجنسين", top: c.top, heart: c.heart, base: c.base, recipe: { top: 30, heart: 35, base: 35 } });
 }
 
-// ==========================================
-// 9) التشغيل الأولي
-// ==========================================
 rebuildAllPerfumes();
 setupBlendAutocomplete('blendAInput', 'blendAList', 'A');
 setupBlendAutocomplete('blendBInput', 'blendBList', 'B');
