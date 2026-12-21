@@ -6,6 +6,7 @@
     <title>الكيميائي — مختبر العطور</title>
     <link rel="stylesheet" href="style.css?v=8">
     <link rel="stylesheet" href="lab.css?v=1">
+    <link rel="stylesheet" href="lab2.css?v=1">
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Montserrat:wght@400;500;600&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -59,6 +60,9 @@
             </button>
             <button class="tab-btn" id="tabLabBtn" role="tab" aria-selected="false" onclick="switchTab('lab')">
                 <span>📒</span> دفتر المختبر
+            </button>
+            <button class="tab-btn" id="tabOracleBtn" role="tab" aria-selected="false" onclick="switchTab('oracle')">
+                <span>🎡</span> عرافة
             </button>
         </nav>
 
@@ -218,6 +222,49 @@
             </div>
         </section>
 
+        <!-- تبويب العرافة -->
+        <section id="tabOracle" class="tab-panel hidden">
+
+            <!-- عجلة الكيميائي -->
+            <div class="panel wheel-panel">
+                <div class="panel-head">
+                    <span class="step-badge">05</span>
+                    <div>
+                        <h2>🎡 عجلة الكيميائي</h2>
+                        <p>أدر العجلة ليختار لك القدر عائلة عطرية وعطراً مفاجئاً</p>
+                    </div>
+                </div>
+
+                <div class="wheel-wrap">
+                    <div class="wheel-pointer" aria-hidden="true">▼</div>
+                    <svg id="wheelSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <g class="wheel-slices"></g>
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="#d4af37" stroke-width="2" opacity="0.75"/>
+                        <circle cx="100" cy="100" r="14" fill="#d4af37" stroke="#8b6914" stroke-width="2.5"/>
+                        <circle cx="100" cy="100" r="5" fill="#0a0a0d"/>
+                    </svg>
+                </div>
+
+                <button id="spinWheelBtn" type="button" class="btn-gold-main" onclick="spinOracleWheel()" style="width:100%">🎡 أدر العجلة</button>
+                <div id="wheelResult" class="wheel-result hidden"></div>
+            </div>
+
+            <!-- بطاقة الرائحة الشخصية -->
+            <div class="panel tarot-panel">
+                <div class="panel-head">
+                    <span class="step-badge">06</span>
+                    <div>
+                        <h2>🔮 بطاقة الرائحة الشخصية</h2>
+                        <p>اكشف شخصيتك العطرية بناءً على تقييماتك في قسم «تقييم»</p>
+                    </div>
+                </div>
+
+                <button id="makeTarotBtn" type="button" class="btn-gold-main" onclick="drawOracleCard()" style="width:100%">🔮 اكشف بطاقتي العطرية</button>
+                <div id="tarotCard" class="tarot-card hidden"></div>
+            </div>
+
+        </section>
+
         <footer class="footer">
             <span class="footer-gold">الكيميائي</span> • PARFUMS ALCHEMIST — البيانات من قاعدة Scento المفتوحة + قاعدة عربية محلية
         </footer>
@@ -228,5 +275,6 @@
     <script src="app.js?v=8"></script>
     <script src="men_perfumes.js?v=8"></script>
     <script src="lab.js?v=1"></script>
+    <script src="lab2.js?v=1"></script>
 </body>
 </html>
