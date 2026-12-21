@@ -39,6 +39,12 @@ Object.keys(NOTE_TRANSLATIONS).forEach(k => { NOTE_MAP_LOWER[k.toLowerCase()] = 
 
 function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
+function normalize(str) {
+    return String(str || "").toLowerCase().trim()
+        .replace(/[\u064B-\u0652\u0640]/g, "")
+        .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+}
+
 function translateNote(raw) {
     if (!raw) return "";
     const key = String(raw).trim();
@@ -52,7 +58,103 @@ function translateNote(raw) {
     return out;
 }
 
-function displayNote(raw) { return translateNote(raw) || raw || ""; }
+function displayNote(raw) {
+    if (!raw) return "";
+    const s = String(raw).trim();
+    const m = s.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+    if (m) {
+        const outer = m[1].trim();
+        const inner = m[2].trim();
+        const innerTr = translateNote(inner);
+        if (outer && innerTr) {
+            if (normalize(outer) === normalize(innerTr) || normalize(outer).includes(normalize(innerTr)) || normalize(innerTr).includes(normalize(outer))) {
+                return outer;
+            }
+            if (/[\u0600-\u06FF]/.test(outer)) return outer;
+            return innerTr;
+        }
+    }
+    return translateNote(s) || s;
+}
+
+// ==========================================
+// 2.5) نظام المكونات القياسي لمكتشف البدائل (Canonical Notes)
+// ==========================================
+const CANONICAL_GROUPS = [
+    { key: "bergamot", label: "برغموت", terms: ["bergamot", "برغموت"] },
+    { key: "citrus", label: "حمضيات", terms: ["lemon", "ليمون", "lime", "ليمون أخضر", "orange", "برتقال", "mandarin", "يوسفي", "tangerine", "grapefruit", "جريب فروت", "citrus", "citruses", "حمضيات", "neroli", "نيرولي", "bitter orange", "برتقال مر"] },
+    { key: "apple", label: "تفاح", terms: ["apple", "تفاح", "green apple", "تفاح أخضر"] },
+    { key: "pineapple", label: "أناناس", terms: ["pineapple", "أناناس"] },
+    { key: "fruits", label: "فواكه", terms: ["peach", "خوخ", "apricot", "مشمش", "plum", "برقوق", "pear", "كمثرى", "berry", "توت", "currant", "كشمش", "raspberry", "توت العليق", "strawberry", "فراولة", "grape", "عنب", "melon", "بطيخ", "شمام", "mango", "مانجا", "coconut", "جوز الهند", "fig", "تين", "dates", "تمر", "raisin", "زبيب", "fruit", "fruits", "فواكه", "فاكهي"] },
+    { key: "pepper", label: "فلفل/توابل", terms: ["pepper", "فلفل", "black pepper", "فلفل أسود", "pink pepper", "فلفل وردي", "sichuan", "بهار", "spicy", "حار", "spices", "توابل", "spicy notes", "ملاحظات حارة"] },
+    { key: "cardamom", label: "هال", terms: ["cardamom", "هال", "حب الهال"] },
+    { key: "cinnamon", label: "قرفة", terms: ["cinnamon", "قرفة"] },
+    { key: "spices_warm", label: "توابل دافئة", terms: ["nutmeg", "جوزة الطيب", "clove", "قرنفل", "ginger", "زنجبيل", "cumin", "كمون", "anise", "يانسون", "caraway", "كراويا", "coriander", "كزبرة"] },
+    { key: "lavender", label: "خزامى/أعشاب", terms: ["lavender", "خزامى", "لافندر", "rosemary", "إكليل الجبل", "sage", "مريمية", "clary sage", "basil", "ريحان", "thyme", "زعتر", "aromatic", "عشبي", "herbal", "artemisia", "أرتيميسيا", "bay leaf", "ورقة الغار"] },
+    { key: "fresh_aquatic", label: "منعش/مائي", terms: ["mint", "نعناع", "aquatic", "مائي", "aquatic notes", "ملاحظات مائية", "marine", "marine notes", "بحري", "ملاحظات بحرية", "sea", "sea notes", "sea salt", "ملح البحر", "water", "water lily", "زنبق الماء", "ocean", "محيط"] },
+    { key: "rose", label: "ورد", terms: ["rose", "ورد", "rosewood", "خشب الورد", "geranium", "إبرة الراعي", "peony", "فاوانيا", "damask rose", "ورد طائفي", "turkish rose"] },
+    { key: "floral", label: "زهور", terms: ["jasmine", "ياسمين", "floral", "زهري", "flower", "flowers", "زهور", "زهرة", "زهر", "white flowers", "زهور بيضاء", "lily", "زنبق", "lily of the valley", "زنبق الوادي", "tuberose", "مسك الروم", "ylang", "ylang-ylang", "إيلنغ", "gardenia", "غاردينيا", "magnolia", "ماغنوليا", "osmanthus", "أوسمانثوس", "lotus", "لوتس", "violet", "بنفسج", "orange blossom", "زهر البرتقال"] },
+    { key: "iris_powdery", label: "إيريس/بودري", terms: ["iris", "إيريس", "سوسن", "orris", "أوريس", "powdery", "powdery notes", "بودري", "ملاحظات بودرية", "aldehydes", "ألدهيدات"] },
+    { key: "ambroxan", label: "عنبر/أمبروكسان", terms: ["ambroxan", "أمبروكسان", "ambrox", "amber", "عنبر", "ambergris", "amberwood", "خشب العنبر", "labdanum", "لبدانوم", "benzoin", "بنزوين", "styrax", "ستيراكس", "resins", "راتنجات"] },
+    { key: "musk", label: "مسك", terms: ["musk", "مسك", "white musk", "مسك أبيض", "black musk", "مسك أسود", "musky", "مسكي", "ambrette", "أمبريت", "cashmeran", "كشميران"] },
+    { key: "cedar", label: "خشب الأرز", terms: ["cedar", "cedarwood", "خشب الأرز", "أرز"] },
+    { key: "woods", label: "أخشاب", terms: ["wood", "woods", "woody", "woody notes", "خشب", "خشبي", "ملاحظات خشبية", "أخشاب", "sandalwood", "sandal", "صندل", "خشب الصندل", "vetiver", "فيتيفر", "patchouli", "باتشولي", "guaiac", "guaiac wood", "خشب الغاياك", "cypress", "سرو", "juniper", "عرعر", "pine", "صنوبر", "fir", "تنوب", "oak", "بلوط", "oakmoss", "طحلب البلوط", "moss", "طحلب"] },
+    { key: "birch", label: "خشب البتولا", terms: ["birch", "birch wood", "خشب البتولا", "بتولا"] },
+    { key: "oud", label: "عود", terms: ["oud", "عود", "agarwood", "كمبودي", "عود كمبودي"] },
+    { key: "vanilla", label: "فانيليا/تونكا", terms: ["vanilla", "فانيليا", "فانيلا", "tonka", "tonka bean", "تونكا", "حبوب التونكا"] },
+    { key: "sweet", label: "حلو/غورماند", terms: ["caramel", "كراميل", "honey", "عسل", "sugar", "سكر", "chocolate", "شوكولاتة", "cacao", "كاكاو", "coffee", "قهوة", "sweet", "sweet notes", "حلو", "ملاحظات حلوة", "gourmand", "غورماند", "toffee", "توفي", "cream", "كريمة", "milk", "حليب", "condensed milk", "candy", "حلوى", "marshmallow", "مارشميلو"] },
+    { key: "tobacco", label: "تبغ", terms: ["tobacco", "tobacco leaf", "تبغ", "ورق التبغ", "tobak", "توباكو"] },
+    { key: "leather", label: "جلد", terms: ["leather", "جلد", "suede", "شمواه"] },
+    { key: "incense", label: "بخور/دخان", terms: ["incense", "بخور", "frankincense", "لبان", "olibanum", "myrrh", "مر", "smoke", "دخان", "smoky", "دخاني"] },
+    { key: "saffron", label: "زعفران", terms: ["saffron", "زعفران"] },
+    { key: "fresh_green", label: "أخضر/منعش", terms: ["fresh", "منعش", "green", "green notes", "أخضر", "أوراق خضراء", "leaves", "أوراق", "grass", "عشب", "tea", "شاي", "green tea", "شاي أخضر"] }
+];
+
+const CANONICAL_LABELS = {};
+CANONICAL_GROUPS.forEach(g => { CANONICAL_LABELS[g.key] = g.label; });
+
+const NORMALIZED_CANONICAL_GROUPS = CANONICAL_GROUPS.map(g => ({
+    key: g.key,
+    label: g.label,
+    terms: g.terms.map(t => normalize(t))
+}));
+
+function getCanonicalNoteSet(p) {
+    const set = new Set();
+    const allNotes = [...(p.top || []), ...(p.heart || []), ...(p.base || [])];
+    if (!allNotes.length) return set;
+
+    allNotes.forEach(raw => {
+        if (!raw) return;
+        const textFull = String(raw);
+        const candidates = [textFull];
+        const m = textFull.match(/\(([^)]+)\)/);
+        if (m) candidates.push(m[1]);
+        const stripped = textFull.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+        if (stripped) candidates.push(stripped);
+
+        let matchedAnyGroup = false;
+        candidates.forEach(cand => {
+            const normCand = normalize(cand);
+            if (!normCand) return;
+            for (const g of NORMALIZED_CANONICAL_GROUPS) {
+                for (const term of g.terms) {
+                    if (!term) continue;
+                    if (normCand === term || normCand.includes(term)) {
+                        set.add(g.key);
+                        matchedAnyGroup = true;
+                    }
+                }
+            }
+        });
+
+        if (!matchedAnyGroup && stripped) {
+            const normStripped = normalize(stripped);
+            if (normStripped.length >= 2) set.add("raw:" + normStripped);
+        }
+    });
+    return set;
+}
 
 // ==========================================
 // 3) تحميل قاعدة Scento (perfumes.jsonl)
@@ -155,9 +257,7 @@ async function loadExternalPerfumes() {
     externalLoaded = true;
     externalPerfumes = [];
     rebuildAllPerfumes();
-    if (statusEl) {
-        statusEl.textContent = "⚠️ تعذر تحميل القاعدة الخارجية — يتم استخدام العطور المحلية فقط";
-    }
+    if (statusEl) statusEl.textContent = "⚠️ تعذر تحميل القاعدة الخارجية — يتم استخدام العطور المحلية فقط";
     if (pendingQuery) {
         const q = pendingQuery;
         pendingQuery = null;
@@ -203,12 +303,6 @@ function rebuildAllPerfumes() {
 // ==========================================
 // 4) أدوات مساعدة
 // ==========================================
-function normalize(str) {
-    return String(str || "").toLowerCase().trim()
-        .replace(/[\u064B-\u0652\u0640]/g, "")
-        .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
-}
-
 function esc(str) {
     return String(str || "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -398,14 +492,51 @@ function renderPerfume(p) {
     resultDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function getCanonicalNoteSet(p) {
-    const notes = [...(p.top || []), ...(p.heart || []), ...(p.base || [])];
-    const set = new Set();
-    notes.forEach(n => {
-        const key = normalize(displayNote(n));
-        if (key) set.add(key);
+function getBaseNameWords(name) {
+    const stop = new Set(["eau","de","parfum","toilette","edp","edt","elixir","intense","extrait","man","men","woman","women","for","hommes","homme","le","la","the","by","cologne","sport","night","noir","blue","gold"]);
+    return normalize(cleanPerfumeName(name)).split(/\s+/).filter(w => w && !stop.has(w));
+}
+
+function nameSimilarity(a, b) {
+    const wa = getBaseNameWords(a), wb = getBaseNameWords(b);
+    if (!wa.length || !wb.length) return false;
+    const setB = new Set(wb);
+    return wa.some(w => w.length >= 3 && setB.has(w));
+}
+
+function familyTokens(fam) {
+    const f = normalize(fam || "");
+    const map = {
+        "منعش": ["منعش","مائي","حمضي","عشبي","فاكهي"],
+        "مائي": ["مائي","منعش","بحري","حمضي"],
+        "حمضي": ["حمضي","منعش","مائي"],
+        "خشبي": ["خشبي","شرقي","منعش"],
+        "شرقي": ["شرقي","خشبي","حلو","زهري","مسكي"],
+        "حلو": ["حلو","غورماند","شرقي","فانيليا"],
+        "غورماند": ["حلو","شرقي"],
+        "زهري": ["زهري","شرقي","فاكهي","منعش"],
+        "فاكهي": ["فاكهي","منعش","زهري"],
+        "مسكي": ["مسكي","بودري","ناعم"],
+        "بودري": ["بودري","مسكي","زهري"]
+    };
+    const out = new Set();
+    f.split(/\s+/).forEach(w => {
+        if (!w) return;
+        out.add(w);
+        (map[w] || []).forEach(x => out.add(x));
     });
-    return set;
+    if (!out.size) out.add("متعدد");
+    return out;
+}
+
+function familySimilarity(famA, famB) {
+    if (!famA || !famB) return 0;
+    if (normalize(famA) === normalize(famB)) return 1;
+    const ta = familyTokens(famA), tb = familyTokens(famB);
+    let common = 0;
+    ta.forEach(t => { if (tb.has(t)) common++; });
+    if (!common) return 0;
+    return Math.min(0.85, common / Math.min(ta.size, tb.size));
 }
 
 function findSimilarPerfumes() {
@@ -415,73 +546,120 @@ function findSimilarPerfumes() {
 
     const target = currentPerfume;
     const targetSet = getCanonicalNoteSet(target);
-    if (!targetSet.size) {
-        showToast("⚠️ لا توجد مكونات كافية للمقارنة");
-        return;
-    }
-
     const targetFam = getFamily(target);
     const targetGender = translateGender(target.gender);
     const targetNameNorm = normalize(target.name);
     const targetBrandNorm = normalize(target.brand || "");
 
-    const scored = [];
+    const strictCandidates = [];
+    const familyFallback = [];
+
     for (const p of allPerfumes) {
         if (normalize(p.name) === targetNameNorm && normalize(p.brand || "") === targetBrandNorm) continue;
+
         const candSet = getCanonicalNoteSet(p);
-        if (!candSet.size) continue;
-
-        let intersection = 0;
-        const shared = [];
-        candSet.forEach(k => {
-            if (targetSet.has(k)) { intersection++; shared.push(k); }
-        });
-        if (intersection === 0) continue;
-
-        const union = targetSet.size + candSet.size - intersection;
-        const jaccard = intersection / union;
         const fam = getFamily(p);
-        const sameFam = fam === targetFam;
         const gender = translateGender(p.gender);
-        const sameGender = targetGender && gender && gender === targetGender;
+        const famSim = familySimilarity(targetFam, fam);
+        const genderSim = (!targetGender || !gender || targetGender === gender || targetGender === "للجنسين" || gender === "للجنسين") ? 1 : 0;
+        const nameSim = nameSimilarity(target.name, p.name);
 
-        if (jaccard < 0.14 && !(sameFam && intersection >= 3)) continue;
+        const sharedKeys = [];
+        candSet.forEach(k => { if (targetSet.has(k)) sharedKeys.push(k); });
 
-        let pct = 42 + jaccard * 52;
-        if (sameFam) pct += 6;
-        if (sameGender) pct += 3;
-        pct = Math.min(99, Math.round(pct));
-        if (pct < 58) continue;
+        const sharedGroupKeys = sharedKeys.filter(k => !k.startsWith("raw:"));
+        const sharedRawKeys = sharedKeys.filter(k => k.startsWith("raw:"));
 
-        scored.push({ p, pct, shared, fam, gender, sameFam });
+        const sharedCount = sharedKeys.length;
+        const minSize = Math.max(1, Math.min(targetSet.size, candSet.size));
+        const unionSize = Math.max(1, targetSet.size + candSet.size - sharedCount);
+        const overlap = sharedCount / minSize;
+        const jaccard = sharedCount / unionSize;
+
+        const qualifiesStrict =
+            sharedCount >= 2 ||
+            (sharedCount >= 1 && famSim >= 0.34) ||
+            (nameSim && sharedCount >= 1) ||
+            (nameSim && famSim >= 0.5);
+
+        if (!qualifiesStrict) {
+            if (famSim >= 0.5 && genderSim && (candSet.size > 0 || p.family)) {
+                familyFallback.push({ p, fam, gender, famSim, genderSim, sharedCount: 0, sharedKeys: [] });
+            }
+            continue;
+        }
+
+        let pct = 30 + (overlap * 34) + (jaccard * 24) + (famSim * 10) + (genderSim * 4) + (nameSim ? 10 : 0);
+        pct = Math.min(99, Math.max(56, Math.round(pct)));
+
+        const labels = [];
+        sharedGroupKeys.slice(0, 5).forEach(k => labels.push(CANONICAL_LABELS[k] || k));
+        sharedRawKeys.slice(0, 2).forEach(k => labels.push(displayNote(k.replace("raw:", ""))));
+
+        const reasons = [];
+        if (sharedCount > 0) reasons.push(`يشارك ${sharedCount} مكون/عائلة فرعية (${labels.slice(0, 4).join("، ")})`);
+        if (famSim >= 0.5) reasons.push(`نفس العائلة العطرية: ${fam}`);
+        if (nameSim) reasons.push(`إصدار/اسم مشابه لـ ${cleanPerfumeName(target.name)}`);
+
+        strictCandidates.push({
+            p, pct, fam, gender, famSim, nameSim,
+            sharedCount, sharedLabels: labels,
+            isFamilyFallback: false,
+            reason: reasons.join(" • ")
+        });
     }
 
-    scored.sort((a, b) => b.pct - a.pct || b.shared.length - a.shared.length);
-    const topDupes = scored.slice(0, 8);
+    strictCandidates.sort((a, b) => b.pct - a.pct || b.sharedCount - a.sharedCount || b.famSim - a.famSim);
+    let topDupes = strictCandidates.slice(0, 8);
+
+    if (topDupes.length < 5) {
+        familyFallback.sort((a, b) => b.famSim - a.famSim || b.genderSim - a.genderSim);
+        const existingNames = new Set(topDupes.map(d => normalize(d.p.name) + "|" + normalize(d.p.brand || "")));
+        for (const fb of familyFallback) {
+            const key = normalize(fb.p.name) + "|" + normalize(fb.p.brand || "");
+            if (existingNames.has(key)) continue;
+            existingNames.add(key);
+            topDupes.push({
+                p: fb.p,
+                pct: Math.round(52 + fb.famSim * 10 + fb.genderSim * 4),
+                fam: fb.fam,
+                gender: fb.gender,
+                famSim: fb.famSim,
+                nameSim: false,
+                sharedCount: 0,
+                sharedLabels: [],
+                isFamilyFallback: true,
+                reason: `بديل قريب من نفس العائلة العطرية (${fb.fam})${fb.gender ? " • " + fb.gender : ""}`
+            });
+            if (topDupes.length >= 8) break;
+        }
+    }
+
     window._currentDupes = topDupes;
 
     if (!topDupes.length) {
         container.innerHTML = `<div class="section-title">🔄 عطور شبيهة / بدائل</div>
-        <p class="hint">لم نجد بدائل قريبة بدرجة كافية لهذا العطر في القاعدة الحالية.</p>`;
+        <p class="hint">لم نجد بدائل قريبة لهذا العطر في القاعدة الحالية.</p>`;
         container.classList.remove('hidden');
         return;
     }
 
     container.innerHTML = `
         <div class="section-title">🔄 عطور شبيهة / بدائل (${topDupes.length})</div>
-        <p class="hint" style="margin-top:0;margin-bottom:10px">مرتبة حسب نسبة تشابه المكونات مع <strong>${esc(target.name)}</strong></p>
+        <p class="hint" style="margin-top:0;margin-bottom:10px">مرتبة حسب نسبة التشابه في المكونات والعائلة العطرية مع <strong>${esc(target.name)}</strong></p>
         ${topDupes.map((d, i) => `
             <div class="suggest-card ${i === 0 ? 'top1' : ''}">
                 <div class="suggest-head">
                     <div class="suggest-name">${i === 0 ? '🥇 ' : ''}${esc(d.p.name)}</div>
                     <div class="match-badge">تشابه ${d.pct}%</div>
                 </div>
-                <div class="suggest-brand">${esc(d.p.brand || 'غير معروف')} ${d.fam ? '• ' + esc(d.fam) : ''}</div>
+                <div class="suggest-brand">${esc(d.p.brand || 'غير معروف')} ${d.fam ? '• ' + esc(d.fam) : ''} ${d.gender ? '• ' + esc(d.gender) : ''}</div>
                 <div class="notes-list" style="margin-bottom:8px">
-                    ${d.shared.slice(0, 5).map(n => `<span class="note-tag shared">${esc(n)}</span>`).join('')}
-                    ${d.shared.length > 5 ? `<span class="note-tag">+${d.shared.length - 5}</span>` : ''}
+                    ${d.sharedLabels && d.sharedLabels.length
+                        ? d.sharedLabels.slice(0, 5).map(n => `<span class="note-tag shared">${esc(n)}</span>`).join('')
+                        : `<span class="note-tag">${d.isFamilyFallback ? 'نفس العائلة العطرية' : 'مكونات متقاربة'}</span>`}
                 </div>
-                <div class="suggest-reason">يشارك ${d.shared.length} مكون${d.sameFam ? ' • نفس العائلة العطرية' : ''}</div>
+                <div class="suggest-reason">${esc(d.reason)}</div>
                 <div class="suggest-actions">
                     <button class="btn-secondary" onclick="openDupePerfume(${i})">🔍 عرض المكونات</button>
                     <button class="btn-secondary" onclick="blendWithDupe(${i})">🧪 دمج معه</button>
@@ -810,7 +988,7 @@ function copyBlendRecipe() {
         `القاعدة: ${baseText || "غير متوفر"}`,
         `المكونات المشتركة: ${sharedText}`,
         `الثبات المتوقع: ${b.performance.longevity}`,
-        `الفوhان المتوقع: ${b.performance.sillage}`,
+        `الفوحان المتوقع: ${b.performance.sillage}`,
         `الموسم: ${b.performance.season} | الوقت: ${b.performance.time}`
     ];
     copyText(lines.join("\n"));
@@ -1028,6 +1206,8 @@ function renderTasteList() {
 }
 
 function getPerfumeNoteKeys(p) {
+    const keys = getCanonicalNoteSet(p);
+    if (keys.size) return keys;
     const notes = [...(p.top || []), ...(p.heart || []), ...(p.base || [])];
     const set = new Set();
     notes.forEach(n => {
@@ -1093,10 +1273,9 @@ function analyzeTasteAndRecommend() {
         if (preferredGender && g === preferredGender) score += 5;
 
         const pct = Math.max(42, Math.min(98, Math.round(score)));
-        const sharedPosRaw = [...(p.top || []), ...(p.heart || []), ...(p.base || [])]
-            .filter(n => posNoteWeights[normalize(n)] || posNoteWeights[normalize(displayNote(n))])
-            .map(n => displayNote(n));
-        const uniqShared = [...new Set(sharedPosRaw)].slice(0, 4);
+        const sharedPosKeys = [];
+        keys.forEach(k => { if (posNoteWeights[k]) sharedPosKeys.push(k); });
+        const uniqShared = sharedPosKeys.map(k => k.startsWith("raw:") ? displayNote(k.replace("raw:", "")) : (CANONICAL_LABELS[k] || k)).slice(0, 4);
 
         const reasons = [];
         if (uniqShared.length) reasons.push(`يشارك مكونات أعجبت الزبون مثل: ${uniqShared.join("، ")}`);
@@ -1108,6 +1287,11 @@ function analyzeTasteAndRecommend() {
     }).sort((a, b) => b.pct - a.pct).slice(0, 5);
 
     const bestFull = allPerfumes.find(p => normalize(p.name) === normalize(bestTried.name) && normalize(p.brand || "") === normalize(bestTried.brand || "")) || bestTried;
+
+    function keyLabel(k) {
+        if (k.startsWith("raw:")) return displayNote(k.replace("raw:", ""));
+        return CANONICAL_LABELS[k] || k;
+    }
 
     resEl.innerHTML = `
         <div class="best-tried-box">
@@ -1123,8 +1307,8 @@ function analyzeTasteAndRecommend() {
         <div class="section-title">بصمة ذوق الزبون</div>
         <div class="profile-chips">
             ${topPosFamilies.map(f => `<span class="chip-pos">عائلة محبوبة: ${esc(f)}</span>`).join('')}
-            ${topPosNotes.slice(0, 5).map(n => `<span class="chip-pos">${esc(translateNote(n) || n)}</span>`).join('')}
-            ${topNegNotes.slice(0, 4).map(n => `<span class="chip-neg">${esc(translateNote(n) || n)}</span>`).join('')}
+            ${topPosNotes.slice(0, 5).map(k => `<span class="chip-pos">${esc(keyLabel(k))}</span>`).join('')}
+            ${topNegNotes.slice(0, 4).map(k => `<span class="chip-neg">${esc(keyLabel(k))}</span>`).join('')}
         </div>
 
         <div class="section-title">✨ أفضل 5 عطور جديدة مقترحة للزبون</div>
@@ -1196,11 +1380,15 @@ function blendTopTwoTasted() {
 function copyTasteReport() {
     const rep = window._tasteReport;
     if (!rep) return;
+    function keyLabel(k) {
+        if (k.startsWith("raw:")) return displayNote(k.replace("raw:", ""));
+        return CANONICAL_LABELS[k] || k;
+    }
     const lines = [
         `🏆 الأفضل فيما جرّبه الزبون: ${rep.bestTried.name} — ${rep.bestTried.brand || ""} (${ratingLabel(rep.bestTried.score)})`,
         `العائلات المحبوبة: ${rep.topPosFamilies.join("، ") || "غير محدد"}`,
-        `مكونات مفضلة: ${rep.topPosNotes.slice(0, 6).map(n => translateNote(n) || n).join("، ") || "غير محدد"}`,
-        `مكونات غير مفضلة: ${rep.topNegNotes.slice(0, 4).map(n => translateNote(n) || n).join("، ") || "لا يوجد"}`,
+        `مكونات مفضلة: ${rep.topPosNotes.slice(0, 6).map(keyLabel).join("، ") || "غير محدد"}`,
+        `مكونات غير مفضلة: ${rep.topNegNotes.slice(0, 4).map(keyLabel).join("، ") || "لا يوجد"}`,
         ``,
         `✨ أفضل العطور المقترحة:`
     ];
