@@ -1,0 +1,71 @@
+/* الكيميائي — أنماط المختبر المتقدم (lab.css) */
+
+/* 4 تبويبات */
+.tabs { grid-template-columns: repeat(4, 1fr) !important; }
+.tab-btn { font-size: 0.78rem; padding: 9px 3px; gap: 4px; }
+@media (max-width: 420px) {
+    .tab-btn { font-size: 0.68rem; padding: 8px 2px; gap: 2px; }
+    .tab-btn span { font-size: 0.74rem; }
+}
+
+/* 1) صندوق التناغم الكيميائي */
+.compat-box {
+    margin: 12px 0;
+    background: #0a0a0d;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 14px;
+    padding: 12px;
+    animation: fadeIn 0.25s ease;
+}
+.compat-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+.compat-score { font-size: 1.45rem; font-weight: 900; color: #e8c975; }
+.compat-verdict { font-weight: 800; font-size: 0.84rem; padding: 4px 10px; border-radius: 999px; }
+.compat-verdict.great { background: rgba(110, 231, 183, 0.14); color: #a7f3d0; border: 1px solid rgba(110, 231, 183, 0.4); }
+.compat-verdict.medium { background: rgba(246, 226, 122, 0.14); color: #ffe9a8; border: 1px solid rgba(246, 226, 122, 0.4); }
+.compat-verdict.low { background: rgba(248, 113, 113, 0.12); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); }
+.compat-names { font-size: 0.82rem; color: #cbc5b8; margin-bottom: 4px; }
+.compat-names span { color: #d4af37; font-weight: 800; margin: 0 4px; }
+.compat-fams { font-size: 0.8rem; color: #9c9587; margin-bottom: 8px; line-height: 1.6; }
+.compat-fams strong { color: #e8c975; }
+.compat-shared { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.78rem; color: #cbc5b8; margin-bottom: 8px; }
+.compat-warnings { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; }
+.compat-warnings li { font-size: 0.8rem; color: #d7d2e5; line-height: 1.55; padding-right: 14px; position: relative; }
+.compat-warnings li::before { content: "•"; position: absolute; right: 0; color: #d4af37; }
+
+/* 2) محلل البنية الكيميائية + 4) التنبؤ بالأداء */
+.analyzer-card {
+    margin-top: 16px;
+    background: #0a0a0d;
+    border: 1px dashed rgba(212, 175, 55, 0.45);
+    border-radius: 14px;
+    padding: 14px;
+    animation: fadeIn 0.3s ease;
+}
+.analyzer-card h4 { color: #e8c975; font-size: 0.95rem; font-weight: 800; margin-bottom: 10px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.badge { background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.35); color: #ffe9a8; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+.fam-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.8rem; }
+.fam-bar-label { width: 66px; color: #d7d2e5; flex-shrink: 0; }
+.fam-bar-track { flex: 1; height: 8px; background: #1a1723; border-radius: 99px; overflow: hidden; display: block; }
+.fam-bar-fill { display: block; height: 100%; background: linear-gradient(90deg, #d4af37, #f6e27a); }
+.fam-bar-pct { width: 36px; text-align: left; color: #e8c975; font-weight: 700; flex-shrink: 0; }
+.timeline-list { display: flex; flex-direction: column; gap: 6px; }
+.timeline-row { display: flex; flex-direction: column; background: #111015; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; }
+.timeline-row strong { color: #e8c975; margin-bottom: 2px; }
+.timeline-row span { color: #cbc5b8; line-height: 1.55; }
+
+/* 3) دفتر وصفات المختبر */
+.lab-card { background: #111015; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.lab-title { font-weight: 800; color: #fff; font-size: 0.95rem; margin-bottom: 4px; }
+.lab-meta { color: #9c9587; font-size: 0.78rem; line-height: 1.65; margin-bottom: 8px; }
+.lab-status { display: inline-block; font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-bottom: 8px; }
+.lab-status.ready { background: rgba(110, 231, 183, 0.12); border: 1px solid rgba(110, 231, 183, 0.35); color: #a7f3d0; }
+.lab-status.pending { background: rgba(246, 226, 122, 0.12); border: 1px solid rgba(246, 226, 122, 0.4); color: #ffe9a8; }
+.lab-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* سطر التناغم داخل نتيجة الدمج + زر الحفظ */
+.blend-compat-line { background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; color: #ffe9a8; margin-bottom: 10px; line-height: 1.6; }
+.blend-compat-line strong { color: #fff; }
+
+/* زر موصي النسب */
+#optimizeRatioBtn { margin-top: 8px; width: 100%; }
